@@ -18,6 +18,7 @@ Here are the links to my [Google Scholar](https://scholar.google.com/citations?u
 **Currently looking for a postdoctoral position starting in August 2027 or later.**
 
 # Recent research papers
+- (2026-10) (arXiv) [Fluid Problems Posed on Closed Hypersurfaces: Circumventing the Saddle-Point Structure](https://arxiv.org/pdf/2610.36641) with R. H. Nochetto;
 - (2026-10) (arXiv) [Surface Stokes-Cahn-Hilliard System: Analysis and Structure-Preserving Discretization](https://arxiv.org/abs/2610.06552) with [M. A. Olshanskii](https://www.math.uh.edu/~molshan/);
 - (2026-09) (SIAM Journal on Numerical Analysis, accepted) [Surface Stokes Without Inf-Sup Condition](https://arxiv.org/abs/2508.13342) with R. H. Nochetto;
 - (2026-09) (SIAM Journal on Mathematical Analysis, accepted) [$L^p$-based Sobolev theory on closed manifolds of minimal regularity: Vector-valued problems](https://arxiv.org/abs/2508.11109), with [G. A. Benavides](https://sites.google.com/view/gonzalobenavides) and R. H. Nochetto;
