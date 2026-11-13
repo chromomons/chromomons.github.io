@@ -4,76 +4,143 @@ title: Research
 permalink: /research/
 ---
 
-# Partial Differential Equations on Surfaces
-PDEs posed on surfaces are essential in modeling of processes occurring on or within thin membranes or interfaces. The fact that in these applications the transversal dimension of the domain is negligibly small compared to the other two results in geometric effects having strong influence on the physics of the phenomena. It is therefore natural to model them using PDEs posed on surfaces rather than PDEs posed in a very thin 3D domain.
+I study fluids that have internal structure, mostly when the fluid lives on a curved surface: lipid membranes whose molecules separate into domains, thin shells of liquid crystal whose defects wander around and annihilate each other, or, back in flat space, ferrofluids that respond to magnets. For each model I ask three questions. Does it have a solution, and how smooth is it? Can we build a finite element method that respects its physics, such as conservation of mass and dissipation of energy? Can we prove that the method converges, and how fast? The first question is PDE theory and the other two are numerical analysis. Often the answer to the first is what makes the third possible, so I work on both.
 
-There are three main aspects of research in this field:
-- Modeling: deriving PDEs based on physical laws,
-- PDE theory: establishing existence (and uniqueness) of solutions to PDEs on surfaces,
-- Discretization: designing, implementing and analyzing finite element schemes for the PDEs.
+Membranes and films are thin enough to be modeled as surfaces, but then the geometry enters the equations in unexpected ways. To compute on a surface, you can mesh the surface itself (*parametric FEM*) or use a fixed mesh of the surrounding space and take traces of its functions on the surface (*TraceFEM*). I work with both.
 
-What I am primarily concerned with is how to discretize such PDEs in a robust way. I have also worked a little bit on the surface PDE theory.
+Click on a topic below to read more.
 
-## My research
+<style>
+details.topic { border-bottom: 1px solid rgba(127, 127, 127, 0.35); padding: 0.4em 0; }
+details.topic[open] { padding-bottom: 1em; }
+details.topic > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.5em; }
+details.topic > summary::-webkit-details-marker { display: none; }
+details.topic > summary::before { content: "\25B8"; font-size: 1.4em; line-height: 1; transition: transform 0.15s; }
+details.topic[open] > summary::before { transform: rotate(90deg); }
+details.topic > summary h2 { margin: 0; }
+</style>
 
-### Inf-Sup Stability of Parabolic TraceFEM
-This is joint work with 
-- [Lucas Bouck](https://lbouck.github.io/) (Carnegie Mellon University),
-- Ricardo H. Nochetto (University of Maryland, College Park),
-- [Vladimir Yushutin](https://web.math.utk.edu/~vyushuti/landing/index.html) (University of Tennessee, Knoxville).
+<details class="topic" markdown="1">
+<summary><h2 id="surface-fluids-without-the-saddle-point">Surface fluids without the saddle point</h2></summary>
 
-We consider the heat equation $\partial_t u - \Delta_\Gamma u = f, u(0) = u_0$ posed on a stationary surface $\Gamma$. In this work, we discretize the problem in space with an Eulerian finite element method called TraceFEM and derive necessary and sufficient conditions for the uniform discrete inf-sup stability of the scheme. We relate the inf-sup stability of the scheme with the $H^1$-stability of an appropriate $L^2$-projection on the finite element space. With the inf-sup stability at hand, we were able to derive a quasi-best approximation property, optimal order-regularity error estimates and convergence under minimal data regularity: $u_0 \in L^2, f \in L^2([0,T]; H^{-1})$. The proposed method also yields an optimal condition number when discretized further in space.
+*With Ricardo H. Nochetto (University of Maryland).*
 
-The work was motivated by discretization of a hydrodynamical model of liquid crystals (the surface Beris-Edwards model) that was recently derived by my coauthors. In that problem, due to its nonlinear structure, proving convergence of the scheme requires having a priori control of the time derivative of the discrete solution. However, due to the model's complex structure, obtaining a priori stability estimates by testing with $\partial_t u$ is not possible. Simplification of the problem led to the quesiton of convergence of TraceFEM for the simple heat equation $\partial_t u - \Delta_\Gamma u = f, u(0) = u_0$ under minimal data regularity. Existing methods in the literature did not yield that result, which was the catalyst for the present work.
+In the Stokes equations the pressure enforces incompressibility, which makes the problem a saddle point problem. Discretizations must then satisfy the discrete inf-sup condition, which rules out the most natural choice of equal-order elements. On a closed surface there is a way out. Taking the divergence of the momentum equation gives a Poisson equation for the pressure, and since the surface has no boundary, it needs no boundary condition. The geometry enters only through the Ricci curvature $$\mathbf{R}$$ (the Gauss curvature in 2D):
 
-The paper is to appear in Journal of Foundations of Computational Mathematics.
+$$
+-2\mu\,\Delta_S \mathbf{u} + \nabla_\Gamma p = \mathbf{f}, \qquad -\Delta_\Gamma p + 2\mu\,\mathrm{div}_\Gamma(\mathbf{R}\mathbf{u}) = -\mathrm{div}_\Gamma \mathbf{f} - 2\mu\,\Delta_\Gamma g.
+$$
 
-arXiv: [https://arxiv.org/abs/2409.13944](https://arxiv.org/abs/2409.13944)
+This system is elliptic, so **velocity and pressure can be discretized with any finite element spaces**, with no stabilization parameter to tune. We prove stability and optimal error estimates for this approach. In a follow-up paper we show that the reformulation is just one step of Gaussian elimination applied to the original system. As a result, it is well-posed if and only if the original problem is, for the stationary and time-dependent Stokes and Navier–Stokes equations.
 
-![](movie-diffusion.gif)
-<figcaption>Evolving surface heat equation with rough data.</figcaption>
+![](movie1.gif){: loading="lazy"}
+<figcaption>Tangential Navier–Stokes equations on a torus solved using a (non inf-sup stable) $P_k/P_k$ Lagrange velocity-pressure pair.</figcaption>
 
-### $L^p$-based Soboled Theory for PDEs on Closed Manifolds of Class $C^m$
-This is joint work with 
-- [Gonzalo A. Benavides](https://sites.google.com/view/gonzalobenavides) (University of Maryland, College Park),
-- Ricardo H. Nochetto (University of Maryland, College Park).
+**Papers:**
+- [Surface Stokes Without Inf-Sup Condition](https://arxiv.org/abs/2508.13342), SIAM Journal on Numerical Analysis (to appear).
+- [Fluid Problems Posed on Closed Hypersurfaces: Circumventing the Saddle-Point Structure](https://arxiv.org/abs/2610.36641), preprint (2026).
 
-PDEs posed on surfaces (or more generally manifolds) has been a topic of research interest for many decades. However, the vast majority of the work in this field has been for manifolds that are smooth (i.e., Riemannian manifolds). This simplifying assumption enables using very powerful analytical tools (e.g., potential theory). However, in real-life applications, the manifolds in question are never smooth. It is therefore desireable to have a PDEs theory that is compatible with non-smooth manifolds (e.g. of class $C^k, k \geq 1$) and that is elementary. This work tackles these issues.
+</details>
 
-In particular, for closed manifolds of class $C^k$, we study the four main problems: 
-- the Laplace-Beltrami problem,
-- the Bochner-Laplace problem (a tangential vector Laplace problem),
-- the tangent surface Stokes, and 
-- tangent surface Navier-Stokes problems.
+<details class="topic" markdown="1">
+<summary><h2 id="how-stable-can-tracefem-be">How stable can TraceFEM be?</h2></summary>
 
-For these problems, we address the following questions:
-- Well-posedness in $W^{1,p}, 1<p<\infty$.
-- $W^{k,p}$-regularity estimates.
+*With [Lucas Bouck](https://lbouck.github.io/) (Flatiron Institute), Ricardo H. Nochetto (University of Maryland) and [Vladimir Yushutin](https://web.math.utk.edu/~vyushuti/landing/index.html) (University of Tennessee, Knoxville).*
 
-In all these results, we focus on having sharp assumptions on the regularity of the underlying manifold $\Gamma$. We develop this theory without resorting to the potential theory on manifolds. Instead, we use the Calderon-Zygmund theory in Euclidean domains and combine it with geometric and functional-analytic arguments.
+For time-dependent problems such as the heat equation, the strongest form of stability is *inf-sup stability*: the discrete problem is as well-posed as the continuous one, uniformly in the mesh size. We give necessary and sufficient conditions for inf-sup stability of TraceFEM, which hold no matter how the surface cuts through the mesh. Many results that were open for TraceFEM follow from this: best approximation, convergence for rough data, optimal error estimates and optimal conditioning. The project was motivated by the [liquid crystal model](#liquid-crystal-films) below.
 
-arXiv: [https://arxiv.org/abs/2508.11109](https://arxiv.org/abs/2508.11109)
+**Paper:**
+- [Inf-Sup Stability of Parabolic TraceFEM](https://doi.org/10.1007/s10208-026-09757-7), Foundations of Computational Mathematics (2026).
 
-### Surface Stokes Without Inf-Sup Condition
+</details>
 
-This is joint work with 
-- Ricardo H. Nochetto (University of Maryland, College Park).
+<details class="topic" markdown="1">
+<summary><h2 id="analysis-on-surfaces-that-arent-so-smooth">Analysis on surfaces that aren't so smooth</h2></summary>
 
-In bounded, flat domains, finite element discretization of the Stokes problem generally involves verifying the discrete inf-sup condition (also known as the Babuška-Brezzi condition). Practically, this puts a constraint on the polynomial degrees that can be used for the velocity and the pressure variables.
+*With [Gonzalo A. Benavides](https://sites.google.com/view/gonzalobenavides) (University of Maryland) and Ricardo H. Nochetto (University of Maryland).*
 
-In the present work we show that the tangent Stokes problem posed on a closed manifold can be reformulated as an elliptic problem in the velocity-pressure pair-variable. We prove that the resulting non-coercive elliptic problem is well-posed. This then leads to a family of numerical methods that do not require the validity of the discrete inf-sup condition by the virtue of being a discretization of an elliptic problem (as opposed to a saddle point one). We derive stability and quasi-best approximation property, as well as error estimates for a parametric FEM. We provide numerical experiments that demonstrate the efficiency of the new method.
+If the data are in $$L^p$$, are the second derivatives of the solution in $$L^p$$ too? Classical answers on surfaces assume the surface is infinitely smooth, but real surfaces are not. We prove $$W^{k,p}$$ regularity for the Laplace–Beltrami, vector Laplace, Stokes and Navier–Stokes problems on surfaces that are only a few times differentiable, with sharp smoothness assumptions and elementary proofs. These results are used throughout my other work.
 
-The manuscript is submitted.
+**Papers:**
+- [$$L^p$$-based Sobolev theory on closed manifolds of minimal regularity: Scalar elliptic equations](https://doi.org/10.1016/j.jmaa.2026.130666), Journal of Mathematical Analysis and Applications (2026).
+- [$$L^p$$-based Sobolev theory on closed manifolds of minimal regularity: Vector-valued problems](https://arxiv.org/abs/2508.11109), SIAM Journal on Mathematical Analysis (to appear).
 
-arXiv: [https://arxiv.org/abs/2508.13342](https://arxiv.org/abs/2508.13342)
+</details>
 
-![](movie1.gif)
-<figcaption>Tangential Navier-Stokes equations on a torus solved using a (non inf-sup stable) $P_k/P_k$-Lagrange velocity-pressure pair.</figcaption>
+<details class="topic" markdown="1">
+<summary><h2 id="liquid-crystal-films">Liquid crystal films</h2></summary>
 
-## My research profiles
+*With [Gonzalo A. Benavides](https://sites.google.com/view/gonzalobenavides) (University of Maryland) and Ricardo H. Nochetto (University of Maryland).*
+
+Nematic liquid crystals are made of rod-like molecules that flow like a liquid but line up like a crystal. In thin curved shells, the curvature affects how their defects move and annihilate. We prove that the surface Beris–Edwards model, which couples surface Navier–Stokes flow to a tensor field describing the orientation of the molecules, **has weak solutions**. To our knowledge, this is the first solvability result for a hydrodynamic liquid crystal model on surfaces.
+
+<!-- TODO: image or movie of a liquid crystal film / defects -->
+
+**Paper:**
+- [Existence of weak solutions of the surface Beris–Edwards model](https://arxiv.org/abs/2607.01638), preprint (2026).
+
+</details>
+
+<details class="topic" markdown="1">
+<summary><h2 id="phase-separation-on-membranes">Phase separation on membranes</h2></summary>
+
+*With [Maxim Olshanskii](https://www.math.uh.edu/~molshan/) (University of Houston).*
+
+Membranes made of several kinds of lipids separate into domains, which are then carried by the flow in the membrane. We study the surface Stokes–Cahn–Hilliard model of this process. One twist has no counterpart in flat domains: some surfaces can rotate within themselves (think of a spinning sphere), and the fluid equations cannot see these *Killing fields*, even though they change how the phases move. We prove that the model is well-posed and design a TraceFEM that handles Killing fields, conserves mass and dissipates energy exactly. In a second paper we prove that this TraceFEM converges, with error estimates that required new $$L^p$$-based tools for TraceFEM.
+
+<p align="center">
+    <img src="../liposome.jpg">
+</p>
+<figcaption>Simulation of phase separation on a liposome produced with our method. Arrows describe the fluid flow and colormap indicates the phase.</figcaption>
+
+**Papers:**
+- [Surface Stokes–Cahn–Hilliard System: Analysis and Structure-Preserving Discretization](https://arxiv.org/abs/2610.06552), preprint (2026).
+- [Analysis of TraceFEM for the Surface Stokes–Cahn–Hilliard Model](https://arxiv.org/abs/2611.15982), preprint (2026).
+
+</details>
+
+<details class="topic" markdown="1">
+<summary><h2 id="a-detour-into-flat-land-ferrofluids">A detour into flat land: ferrofluids</h2></summary>
+
+*With [Gonzalo A. Benavides](https://sites.google.com/view/gonzalobenavides) (University of Maryland) and Ricardo H. Nochetto (University of Maryland).*
+
+Ferrofluids are liquids with tiny magnetic particles suspended in them. In the standard model, the magnetization is carried by the flow with no diffusion, which makes the magnetic force very hard to control. Previous convergence proofs added an artificial diffusion term, and their guarantees fall apart when that term is removed. We derive the model from first principles and design Galerkin schemes for it without any added diffusion. To the best of our knowledge, these schemes come with the first error estimates in this setting.
+
+<!-- TODO: image or movie of the ferrofluid pumping simulation -->
+
+**Paper:**
+- [Ferrofluids: Modeling and Approximation](https://arxiv.org/abs/2606.01392), preprint (2026).
+
+</details>
+
+## Codes
+- Stabilized TraceFEM codes for various PDEs on surfaces, implemented in the [`ngsxfem`](https://github.com/ngsxfem/ngsxfem) add-on to [`NGSolve`](https://ngsolve.org/); see [GitHub](https://github.com/chromomons/surf-pde).
+- Companion code for *Surface Stokes Without Inf-Sup Condition*, implemented in [`NGSolve`](https://ngsolve.org/); see [GitHub](https://github.com/chromomons/surface-stokes-without-inf-sup-condition).
+
+## Research profiles
 - [Google Scholar](https://scholar.google.com/citations?user=DGNJK-QAAAAJ&hl=en)
-- [Research Gate](https://www.researchgate.net/profile/Mansur-Shakipov)
+- [ResearchGate](https://www.researchgate.net/profile/Mansur-Shakipov)
 
-## Codes developed
-- Stabilized TraceFEM codes for various PDEs on surfaces (part of coursework at UMD). The routines are implemented in [`ngsxfem`](https://github.com/ngsxfem/ngsxfem) add-on to the [`NGSolve`](https://ngsolve.org/) library; see [link to Github](https://github.com/chromomons/surf-pde)
-- Complimentary code for the Surface Stokes Without Inf-Sup Condition paper. The solvers are implemented in [`NGSolve`](https://ngsolve.org/); see [link to Github](https://github.com/chromomons/surface-stokes-without-inf-sup-condition)
+<script>
+(function () {
+  // Open the topic that contains the element named in the URL (e.g. /research/#liquid-crystal-films).
+  function openTarget() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el) return;
+    var d = el.closest("details");
+    if (d && !d.open) { d.open = true; el.scrollIntoView(); }
+  }
+  window.addEventListener("hashchange", openTarget);
+  document.addEventListener("DOMContentLoaded", function () {
+    openTarget();
+    // Math typeset while a topic was hidden can come out mis-sized; re-render it on opening.
+    document.querySelectorAll("details.topic").forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        if (d.open && window.MathJax && MathJax.Hub) MathJax.Hub.Queue(["Rerender", MathJax.Hub, d]);
+      });
+    });
+  });
+})();
+</script>
