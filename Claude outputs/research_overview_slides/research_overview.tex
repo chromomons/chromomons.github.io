@@ -1,0 +1,213 @@
+\documentclass[aspectratio=169,11pt,t]{beamer}
+
+% ---------- simple look ----------
+\usetheme{default}
+\usecolortheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{\hfill\insertframenumber\,/\,\inserttotalframenumber\hspace{1em}\vspace{0.6em}}
+\definecolor{accent}{RGB}{0,70,140}
+\setbeamercolor{frametitle}{fg=accent}
+\setbeamercolor{title}{fg=accent}
+\setbeamercolor{structure}{fg=accent}
+\setbeamertemplate{itemize items}[circle]
+
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bR}{\mathbf{R}}
+\renewcommand{\bf}{\mathbf{f}}
+\newcommand{\G}{\Gamma}
+\newcommand{\nablaG}{\nabla_\Gamma}
+\newcommand{\divG}{\mathrm{div}_\Gamma}
+\newcommand{\DeltaG}{\Delta_\Gamma}
+
+\title{Fluids with Internal Structure on Surfaces:\\ Analysis and Finite Element Methods}
+\author{Mansur Shakipov}
+\institute{University of Houston}
+\date{}
+
+\begin{document}
+
+% ---------------------------------------------------------------
+\begin{frame}[c]
+  \titlepage
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{What I work on}
+  \textbf{Models:} fluids whose internal structure is coupled to the flow, mostly on curved surfaces
+  \begin{itemize}
+    \item lipid membranes that separate into phases
+    \item films of liquid crystal
+    \item ferrofluids (in flat domains)
+  \end{itemize}
+
+  \medskip
+  \textbf{Three questions for each model:}
+  \begin{enumerate}
+    \item[(A)] Does a solution exist, and how regular is it?
+    \item[(B)] Is there a finite element scheme that keeps the structure of the model?
+    \item[(C)] Does the scheme converge, and at what rate?
+  \end{enumerate}
+  {\small (A) is PDE analysis, (B) and (C) are numerical analysis; answers to (A) often make (C) possible.}
+
+  \medskip
+  \textbf{Two methods on a closed surface $\G$:}
+  parametric FEM (mesh the surface) and TraceFEM (fixed bulk mesh, restricted to $\G$).
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{Surface Stokes without the inf-sup condition}
+  \small\emph{with R.\,H.\ Nochetto \quad --- \quad SIAM J.\ Numer.\ Anal.\ (to appear) + preprint (2026)}
+  \normalsize
+
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \small
+      Stokes on a closed surface $\G$:
+      \[
+        -\DeltaG \bu + \nablaG p = \bf, \qquad \divG \bu = g.
+      \]
+      Replace the constraint by a pressure equation (no boundary condition needed):
+      \[
+        -\DeltaG p + \divG(\bR\bu) = -\divG\bf - \DeltaG g,
+      \]
+      $\bR$: Ricci curvature (Gauss curvature in 2D).
+
+      \smallskip
+      \begin{itemize}
+        \item any velocity/pressure degrees, no stabilization
+        \item optimal error estimates in $H^1$ and $L^2$
+        \item preprint: well posed iff the original is, also for transient (Navier--)Stokes
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \vspace{1.5em}
+      \includegraphics[width=\linewidth]{torus_ns.png}\\[2pt]
+      {\footnotesize Navier--Stokes on a torus with equal-order $P_k/P_k$ elements, four viscosities.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{How stable can TraceFEM be?}
+  \small\emph{with L.\ Bouck, R.\,H.\ Nochetto, V.\ Yushutin \quad --- \quad Found.\ Comput.\ Math.\ (2026)}
+  \normalsize
+
+  \bigskip
+  For the heat equation $\partial_t u - \DeltaG u = f$ on $\G$, the strongest stability notion is
+  \textbf{inf-sup stability}: the discrete problem is as well posed as the continuous one, uniformly in $h$.
+
+  \bigskip
+  \textbf{Result:} with a stabilization of the time derivative, TraceFEM is inf-sup stable
+  \emph{if and only if} a stabilized $L^2$-projection is $H^1$-stable (up to an inverse inequality).
+  Both hold uniformly on quasi-uniform meshes, however $\G$ cuts the mesh.
+
+  \bigskip
+  \textbf{Consequences}, all previously open for TraceFEM:
+  \begin{itemize}
+    \item best approximation
+    \item convergence for rough data
+    \item optimal error estimates
+    \item optimal conditioning: $\kappa \lesssim 1 + \Delta t/h^2$, as for fitted FEM
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{Analysis on surfaces that are not so smooth}
+  \small\emph{with G.\,A.\ Benavides, R.\,H.\ Nochetto \quad --- \quad JMAA (2026), SIMA (to appear)}
+  \normalsize
+
+  \bigskip
+  \textbf{Question:} if the data are in $L^p$, are the second derivatives of the solution in $L^p$?
+  Classical answers assume $\G$ is $C^\infty$.
+
+  \bigskip
+  \textbf{Result:} $W^{k,p}$ regularity with sharp smoothness assumptions on $\G$:
+  \begin{itemize}
+    \item Laplace--Beltrami on a $C^k$ surface
+    \item vector Laplacian, Stokes, Navier--Stokes on a $C^{k+1}$ surface
+  \end{itemize}
+
+  \bigskip
+  Used throughout my other work: for existence proofs (A) and error estimates (C).
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{Phase separation on membranes}
+  \small\emph{with M.\,A.\ Olshanskii \quad --- \quad two preprints (2026)}
+  \normalsize
+
+  \medskip
+  \begin{columns}[T]
+    \begin{column}{0.54\textwidth}
+      \textbf{Model:} surface Stokes--Cahn--Hilliard: lipid phases carried by the membrane flow.
+
+      \medskip
+      \textbf{New feature:} Killing fields (rigid rotations of the surface) are invisible to the fluid equations but change how the phases move.
+
+      \medskip
+      \textbf{Results:}
+      \begin{itemize}
+        \item well-posedness of the model
+        \item TraceFEM that handles Killing fields, conserves mass and dissipates energy exactly
+        \item convergence with error estimates
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{liposome.jpg}\\[2pt]
+      {\footnotesize Phase separation on a liposome, snapshots in time (row by row). Color: phase; arrows: flow.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{Liquid crystal films and ferrofluids}
+  \small\emph{with G.\,A.\ Benavides, R.\,H.\ Nochetto \quad --- \quad two preprints (2026)}
+  \normalsize
+
+  \bigskip
+  \textbf{Liquid crystal films} (surface Beris--Edwards model)
+  \begin{itemize}
+    \item surface Navier--Stokes coupled to a tensor field for molecular orientation
+    \item we prove existence of weak solutions
+    \item to our knowledge, the first such result for a hydrodynamic liquid crystal model on surfaces
+  \end{itemize}
+
+  \bigskip
+  \textbf{Ferrofluids} (flat domains)
+  \begin{itemize}
+    \item magnetization is transported with no diffusion, so the magnetic force is hard to control
+    \item we derive the standard model from first principles (generalized Onsager principle)
+    \item carefully built Galerkin schemes with no artificial diffusion; to our knowledge, the first error estimates in this setting
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------
+\begin{frame}{Summary}
+  \centering
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular}{lcl}
+    \toprule
+    \textbf{Topic} & \textbf{Questions} & \textbf{Status} \\
+    \midrule
+    Surface Stokes without inf-sup  & B, C    & SINUM (to appear) + preprint \\
+    Inf-sup stability of TraceFEM   & C       & FoCM 2026 \\
+    Regularity on rough surfaces    & A       & JMAA 2026, SIMA (to appear) \\
+    Phase separation on membranes   & A, B, C & 2 preprints \\
+    Liquid crystal films            & A       & preprint \\
+    Ferrofluids                     & B, C    & preprint \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{2em}
+  {\small Codes: \texttt{github.com/chromomons} \qquad Website: \texttt{shakipov.com}}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,120 @@
+\documentclass[12pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools, amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{times}
+
+\let\pa\partial
+\newcommand{\bbR}{\mathbb{R}}
+\newcommand{\G}{\Gamma}
+\newcommand{\Sph}{\mathbb{S}^2}
+\newcommand{\nablaG}{\nabla_\Gamma}
+\renewcommand{\div}{\mathrm{div}}
+\newcommand{\divG}{\div_\Gamma}
+\newcommand{\DeltaG}{\Delta_\Gamma}
+\newcommand{\DeltaB}{\Delta_B}
+\newcommand{\bu}{\mathbf{u}}
+\newcommand{\bv}{\mathbf{v}}
+\renewcommand{\bf}{\mathbf{f}}
+\newcommand{\bR}{\mathbf{R}}
+\newcommand{\bx}{\mathbf{x}}
+
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{center}
+    {\large \textsc{Research Proposal} {\small (host: R.~M.~Slevinsky, U.~Manitoba)} \hfill \textsc{Mansur Shakipov}}
+\end{center}
+\medskip
+
+\begin{center}
+    {\large\bfseries Surface flows without saddle points: spectral methods on spheres}
+\end{center}
+\medskip
+
+\noindent\textbf{Summary.}
+Viscous flows on closed surfaces, such as lipid membranes and thin films, are governed by the surface Stokes and Navier--Stokes equations. Their saddle-point structure forces the velocity and pressure spaces to be compatible. In joint work with R.~H.~Nochetto, I showed that on a closed surface the Stokes equations are equivalent to two elliptic equations, one for the velocity and one for the pressure, coupled only through lower-order terms. I propose to combine this elliptic reformulation with spherical harmonics and fast transforms. On the sphere every operator in the reformulation is diagonal, and the velocity and pressure degrees can be chosen independently. For the time-dependent problem, the divergence of the velocity obeys a heat equation, so explicit pressure updates are natural. The goal is fast, provably stable spectral solvers for surface flows, first on the sphere and then on deformed and higher-dimensional spheres.
+
+\medskip
+\noindent\textbf{Background.}
+    Let $\G$ be a closed surface in $\bbR^3$ with tangential projection $P$. The surface Stokes problem seeks a tangential velocity $\bu$ and a pressure $p$ with $-\DeltaB \bu + \nablaG p = \bf$ and $\divG \bu = g$, where $\DeltaB = P \divG \nablaG$ is the Bochner Laplacian. Standard discretizations require a discrete inf-sup condition, which on surfaces has been proved for few pairs of spaces~\cite{OlshanskiiReuskenZhiliakov2021}. In~\cite{NochettoShakipov2025} we test the momentum equation with gradients and use the identity $P \divG \nablaG^T \bv = \nablaG \divG \bv + \bR \bv$, where $\bR$ is the Ricci curvature map. The result is the equivalent system
+    \begin{equation} \label{eq:reformulation}
+        -\DeltaB \bu + \nablaG p = \bf, \qquad -\DeltaG p + \divG (\bR \bu) = -\divG \bf - \DeltaG g.
+    \end{equation}
+    The elliptic reformulation~\eqref{eq:reformulation} satisfies a G\aa rding inequality, so an argument of Schatz~\cite{Schatz1974} gives stability for velocity and pressure spaces of arbitrary and independent degrees. The time-dependent version is parabolic in $\bu$ and elliptic in $p$~\cite{NochettoShakipov-transient, NochettoShakipov-fluid}. In flat domains, replacing incompressibility by a pressure Poisson equation gives efficient schemes with explicit pressure~\cite{JohnstonLiu2004}, whose stability rests on a commutator estimate between the Laplacian and the Helmholtz projection~\cite{LiuLiuPego2007}; the difficulty there is the boundary. A closed surface has no boundary. On the sphere, the classical spectral method evolves a scalar stream function with the transform method~\cite{Orszag1970} and fast transforms~\cite{Slevinsky2019}. A scalar stream function exists only in two dimensions and is awkward on moving surfaces.
+
+\medskip
+\noindent\textbf{Property 1 (diagonal Stokes reformulation on the unit sphere).}
+    On $\Sph$ the Ricci map is $\bR = P$, and by the Weitzenb\"ock identity $\DeltaB$ has eigenvalue $1 - \lambda_\ell$, where $\lambda_\ell = \ell(\ell+1)$, on both families of vector spherical harmonics $\nablaG Y_\ell^m$ and $\bx \times \nablaG Y_\ell^m$. Expand $\bu$ in the normalized fields $\lambda_\ell^{-1/2}\nablaG Y_\ell^m$ and $\lambda_\ell^{-1/2}\bx \times \nablaG Y_\ell^m$, with coefficients $a_{\ell m}$ and $b_{\ell m}$, and $p$ in $Y_\ell^m$. Then the reformulation~\eqref{eq:reformulation} decouples into
+    \begin{equation} \label{eq:blocks}
+        \begin{pmatrix} \lambda_\ell - 1 & \sqrt{\lambda_\ell} \\ -\sqrt{\lambda_\ell} & \lambda_\ell \end{pmatrix}
+        \begin{pmatrix} a_{\ell m} \\ p_{\ell m} \end{pmatrix},
+        \qquad
+        (\lambda_\ell - 1)\, b_{\ell m},
+    \end{equation}
+    for each $(\ell, m)$, with data on the right. The symmetric part of each block is the diagonal of the $H^1$ energies. In the saddle-point form the entry $\lambda_\ell$ is $0$, so a pressure degree above the velocity degree gives a singular system. The reformulation is coercive for every pair of degrees.
+
+    \smallskip
+    \noindent\textbf{Property 2 (divergence obeys a heat equation).}
+    For the Navier--Stokes momentum equation $\pa_t \bu - \nu \DeltaB \bu + (\bu \cdot \nablaG)\bu + \nablaG p = \bf$, the reformulated pressure equation contains neither $\pa_t \bu$ nor the divergence constraint. Taking the divergence of the momentum equation shows that $\theta = \divG \bu$ solves $\pa_t \theta = \nu \DeltaG \theta$, so the divergence is propagated rather than imposed. The underlying identity
+    \begin{equation} \label{eq:commutator}
+        \DeltaB \nablaG \phi = \nablaG \DeltaG \phi + \bR \nablaG \phi
+    \end{equation}
+    shows that, on any closed surface, $\DeltaB$ commutes with the gradient part of the Helmholtz decomposition up to a zeroth-order term, which vanishes when the curvature is constant. Consequently, on $\Sph$, an implicit--explicit step with explicit convection and explicit pressure keeps the gradient part of the velocity exactly zero, and costs a few fast transforms and diagonal solves.
+
+\medskip
+\noindent\textbf{Objectives.}
+    \begin{enumerate}[leftmargin=1.6em, label=(\arabic*), itemsep=2pt, topsep=3pt]
+        \item \textbf{Stokes.} Analyze spectral Galerkin methods for the elliptic reformulation~\eqref{eq:reformulation} on $\Sph$ and on genus-zero surfaces parametrized over $\Sph$, with independent degrees. Near the sphere the problem is coercive~\cite[Thm.~3.8]{NochettoShakipov2025}, so the round-sphere operators $\DeltaB$ and $\DeltaG$ should precondition it uniformly in the degrees. The curvature $\bR$ comes from the parametrization with spectral accuracy, which removes the geometric error that complicates finite element versions.
+
+        \item \textbf{Navier--Stokes.} Develop decoupled implicit--explicit and exponential integrators with explicit pressure; the linear part is diagonal, as in the sphere solvers of~\cite{SlevinskyMontanelliDu2018}. Prove unconditional stability and convergence in the spirit of~\cite{LiuLiuPego2007}, using the commutator identity~\eqref{eq:commutator} in place of their boundary estimate. For validation, flows whose stream function lies in one shell $\ell$ have a gradient nonlinearity: they are steady Euler solutions that decay exactly under viscosity.
+
+        \item \textbf{Beyond the round sphere.} On deformed spheres the zeroth-order term in~\eqref{eq:commutator} is nonzero, so the divergence is damped rather than preserved. On $\mathbb{S}^d$ with $d \ge 3$ there is no scalar stream function, but the reformulation holds in any dimension~\cite{NochettoShakipov2025}, and with $\bR = (d-1)P$ all operators are diagonal in vector hyperspherical harmonics. Fast transforms on $\mathbb{S}^3$ are a joint question.
+    \end{enumerate}
+
+\medskip
+\noindent\textbf{Limitations and open problems.}
+On the round sphere the stream-function method is already optimal, so there the gain is structural: the pressure as an output, independent degrees, and a template that carries over to other geometries. For the viscous operator built from the symmetric gradient, the Killing fields are undamped, but the nonlinearity is orthogonal to them, so in a dealiased Galerkin method the angular momentum is conserved exactly and no filtering is needed. The reformulation holds on surfaces of any genus, but spherical harmonics require a sphere-like geometry.
+
+{\footnotesize
+\begin{thebibliography}{99}
+
+\bibitem{JohnstonLiu2004}
+H.~Johnston and J.-G. Liu, \emph{Accurate, stable and efficient {N}avier--{S}tokes solvers based on explicit treatment of the pressure term}, J. Comput. Phys., 199 (2004), pp.~221--259.
+
+\bibitem{LiuLiuPego2007}
+J.-G. Liu, J.~Liu, and R.~L. Pego, \emph{Stability and convergence of efficient {N}avier--{S}tokes solvers via a commutator estimate}, Comm. Pure Appl. Math., 60 (2007), pp.~1443--1487.
+
+% CHECK: arXiv number copied from refs-v2.bib; it has only four digits after the dot.
+\bibitem{NochettoShakipov-fluid}
+R.~H. Nochetto and M.~Shakipov, \emph{Fluid problems posed on closed hypersurfaces: circumventing the saddle-point structure}, in preparation, arXiv:2610.3664.
+
+\bibitem{NochettoShakipov2025}
+R.~H. Nochetto and M.~Shakipov, \emph{Surface {S}tokes without inf-sup condition}, SIAM J. Numer. Anal., to appear, arXiv:2508.13342.
+
+\bibitem{NochettoShakipov-transient}
+R.~H. Nochetto and M.~Shakipov, \emph{Transient surface {S}tokes without inf-sup condition}, in preparation.
+
+\bibitem{OlshanskiiReuskenZhiliakov2021}
+M.~A. Olshanskii, A.~Reusken, and A.~Zhiliakov, \emph{Inf-sup stability of the trace {$\mathbf{P}_2$}--{$P_1$} {T}aylor--{H}ood elements for surface {PDE}s}, Math. Comp., 90 (2021), pp.~1527--1555.
+
+% CHECK: journal volume and pages not verified.
+\bibitem{Orszag1970}
+S.~A. Orszag, \emph{Transform method for the calculation of vector-coupled sums: application to the spectral form of the vorticity equation}, J. Atmos. Sci., 27 (1970), pp.~890--895.
+
+\bibitem{Schatz1974}
+A.~H. Schatz, \emph{An observation concerning {R}itz--{G}alerkin methods with indefinite bilinear forms}, Math. Comp., 28 (1974), pp.~959--962.
+
+% CHECK: volume and page numbers not verified (DOI 10.1016/j.acha.2017.11.001).
+\bibitem{Slevinsky2019}
+R.~M. Slevinsky, \emph{Fast and backward stable transforms between spherical harmonic expansions and bivariate {F}ourier series}, Appl. Comput. Harmon. Anal., 47 (2019), pp.~585--606.
+
+\bibitem{SlevinskyMontanelliDu2018}
+R.~M. Slevinsky, H.~Montanelli, and Q.~Du, \emph{A spectral method for nonlocal diffusion operators on the sphere}, J. Comput. Phys., 372 (2018), pp.~893--911.
+
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,38 @@
+% Section for research_statement.tex: place it after Section~\ref{sec:spectral} (spectral_section.tex),
+% which it refers to; it also refers to the pressure equation \eqref{eq:reformulation} of the statement.
+% The two new bibliography entries it cites are at the end of this file; add them to refs-v2.bib
+% (Slevinsky2019 comes with spectral_section.tex).
+
+\section{Spectral methods for surface Stokes} \label{sec:stokes-spectral}
+    On a closed surface $\G$ of sphere type, every tangential velocity field splits into a gradient and a rotated gradient, $\bu = \nablaG \chi + \mathbf{n} \times \nablaG \psi$, with two scalar potentials. For the Stokes equations with the physical viscous term $-\bP \divG E(\bu)$, the splitting yields a sequence of scalar problems: the constraint $\divG \bu = g$ determines $\chi$ through a Poisson equation, the stream function $\psi$ solves a fourth-order equation, and the pressure follows from the pressure equation in \eqref{eq:reformulation}. Stream function formulations are known for finite elements \cite{Reusken2020}, and spherical harmonics have been used for surface flows on star-shaped surfaces \cite{GrossAtzberger2018}. I plan to combine the splitting with the conformal parametrization $\Phi$ of Section~\ref{sec:spectral}.
+
+    In two dimensions the splitting is invariant under conformal maps: composed with $\Phi$, the potentials of a velocity on $\G$ are the potentials of a velocity on $\mathbb{S}^2$. Consequently, the kinetic energy, the coupling between divergence and pressure, and the pressure Laplacian are those of the round sphere, hence diagonal in spherical harmonics. The geometry enters only the viscous energy,
+    \begin{equation*}
+        \int_\G |E(\bu)|^2 \, \ds = \int_{\mathbb{S}^2} e^{-2\lambda} \Big[ \tfrac12 (\Delta \tilde\psi)^2 + (\Delta \tilde\chi)^2 \Big] \, \ds - \int_{\mathbb{S}^2} \tilde K \, \big| \nabla \tilde\chi + \mathbf{x} \times \nabla \tilde\psi \big|^2 \, \ds,
+    \end{equation*}
+    where $E(\bu)$ is the symmetric surface gradient, a tilde denotes composition with $\Phi$, $K$ is the Gauss curvature, and $\mathbf{x} \in \mathbb{S}^2$. Hence $\chi$ and $p$ require only diagonal solves, and $\psi$ an iterative solver with fast transforms \cite{Slevinsky2019} and a round-sphere preconditioner. The kernel of the problem for $\psi$, spanned by the Killing fields of $\G$, is found from a linear problem with six unknowns.
+
+    The velocity is exactly tangential, and divergence-free when $g = 0$, and the pressure degree can be chosen freely. I plan to analyze the method, extend it to the Navier--Stokes equations by evolving the vorticity, and couple it with the method of Section~\ref{sec:spectral} to model fluid membranes.
+
+% ---------------------------------------------------------------------------
+% Entries to add to refs-v2.bib
+% ---------------------------------------------------------------------------
+%
+% @article{Reusken2020,
+%   author  = {Reusken, Arnold},
+%   title   = {Stream function formulation of surface {S}tokes equations},
+%   journal = {IMA J. Numer. Anal.},
+%   volume  = {40},
+%   year    = {2020},
+%   number  = {1},
+%   pages   = {109--139},
+% }
+%
+% @article{GrossAtzberger2018,
+%   author  = {Gross, Ben J. and Atzberger, Paul J.},
+%   title   = {Hydrodynamic flows on curved surfaces: spectral numerical methods for radial manifold shapes},
+%   journal = {J. Comput. Phys.},
+%   volume  = {371},
+%   year    = {2018},
+%   pages   = {663--689},
+% }

@@ -1,0 +1,61 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{times}
+
+\newcommand{\head}[1]{\par\medskip\noindent{\scshape #1}\par\smallskip}
+\newcommand{\project}[2]{\par\smallskip\noindent\textbf{#1}\ \emph{(#2)}.\ }
+
+% Placeholder for Section I. Delete it when the section is written.
+% Its height is set so that the whole statement fills exactly two pages.
+\newcommand{\placeholder}[1]{\par\smallskip\noindent\fbox{\parbox[c][#1\baselineskip][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\emph{Section I, to be written: space reserved for about #1 lines of text.}}}\par}
+
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{center}
+    {\large \textsc{Research Statement \hfill Mansur Shakipov}}\\[2pt]
+    {\small School of Computing and Artificial Intelligence, Nazarbayev University}
+\end{center}
+\medskip
+
+Until this year I was building a career in the numerical analysis of partial differential equations (PDEs): I design finite element methods, mostly for fluids on moving surfaces, and prove that they are stable and converge. In 2026, an unreleased AI model produced claimed solutions to hundreds of open mathematical problems, many still unverified, and in my own work, commercial models now draft and check arguments that took me days. This made me rethink how I do research, and which problems are worth working on now that entering a new field costs far less; my agenda follows from both. Direction~I continues my program in numerical analysis, with AI as a working tool. Direction~II concerns how AI enters mathematics: its output is only as useful as our ability to verify it, so I will formalize numerical analysis in Lean. Direction~III concerns what to work on: the retreat of the glaciers that supply Almaty with water, a problem of national importance that I can now approach as a numerical analyst. I hold a BS in Computer Science from NU, where I helped build, in S.~Fazli's group, a database of ML-generated molecules (\emph{RSC Adv.}, 2020). My current position is funded by a grant in numerical PDEs; a faculty position at NU would let me pursue this agenda fully.
+
+\head{Past work}
+My recent work, with R.~H.~Nochetto, M.~A.~Olshanskii, G.~A.~Benavides, L.~Bouck and V.~Yushutin, consists of four journal papers and three papers under review.
+% CHECK: if you want SCAI's wording, add "all in Q1 journals" after verifying the Scopus quartiles.
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=3pt]
+    \item \textbf{Stability of time-dependent discretizations} (\emph{Found. Comput. Math.}, 2026): necessary and sufficient conditions for inf-sup stability of the trace finite element method for parabolic problems on surfaces.
+    \item \textbf{Incompressible flow without a compatibility condition} (\emph{SIAM J. Numer. Anal.}, to appear): surface Stokes equations become two elliptic equations, so that any velocity and pressure spaces can be used.
+    \item \textbf{Regularity on rough surfaces} (\emph{SIAM J. Math. Anal.}, to appear; \emph{J. Math. Anal. Appl.}, 2026): $L^p$ theory of elliptic and Stokes problems on surfaces only a few times differentiable, under sharp assumptions.
+    \item \textbf{Coupled models} (under review): existence of solutions for liquid crystal films, and structure-preserving or convergent schemes for phase separation on membranes and for ferrofluids.
+\end{itemize}
+
+\head{Research agenda, 2027--2031}
+
+\project{I.\ [Title of your section]}{applied mathematics and computational modelling}
+\placeholder{13}
+
+\project{II.\ Verified numerical analysis}{generative AI; theoretical computing}
+I now develop methods differently: I design a method, test it, prove its stability and error estimates with AI, and use the analysis to improve the method. Such analysis is becoming something AI can produce almost on its own; it is as valuable as before, but its role shifts to guiding the design of a method and certifying it. The commercial models most researchers use still need expert oversight to be efficient, and my training in numerical analysis lets me provide it: deciding what to prove, in which norm and under which assumptions, and recognizing when a proof establishes the wrong statement. I expect new methods to be published with their basic properties and computational evidence, and their analysis to be attached as a machine-checked proof in Lean. This requires libraries that do not exist yet. Lean barely reaches PDEs: Sobolev spaces on bounded domains and linear elliptic problems were formalized in 2026 \cite{ArmstrongKempe2026, SotoFrancoMarshallStevens2026}, and finite element theory is absent. AI agents can formalize whole textbooks \cite{RammalEtAl2026}, but often unfaithfully: when one numerical ODE textbook was formalized, an audit found 42\% of the statements diverging from the book, although Lean accepted every proof \cite{MeekEtAl2026}.
+
+I will build this library, with AI agents writing most of the proofs while I design and audit the statements. The milestones are (i) abstract Galerkin theory, including the lemmas of C\'ea and Strang, the Babu\v{s}ka--Brezzi theory, and Schatz's argument for indefinite problems, used in my SINUM paper; (ii) quasi-optimality for parabolic problems, the abstract core of my FoCM paper; (iii) meshes, Lagrange elements and interpolation estimates, built on the new Sobolev libraries; and (iv) a fully verified convergence theorem for a finite element method. The goal is that new finite element methods can be published with machine-checked proofs of stability and convergence. It suits computer science students at every level and connects to ISSAI.
+
+\project{III.\ Glaciers above Almaty}{AI for natural sciences; computational modelling for Kazakhstan}
+Glaciers of the Northern Tien Shan feed the Ile River and the rivers of Almaty, and they are projected to lose 38--50\% of their volume by the end of the century \cite{ShahgedanovaEtAl2020}. The Central Tuyuksu glacier above Almaty has a mass-balance record kept continuously since 1957 \cite{KapitsaEtAl2020}, so models can be tested against unusually rich data. Regional projections use simplified ice-flow models \cite{ShahgedanovaEtAl2020}; for the full model, even the numerical methods are open.
+
+Ice is a very viscous non-Newtonian fluid: its velocity solves a nonlinear Stokes problem, and its surface moves with the flow and with snowfall and melt. State-of-the-art models step explicitly in time and need small time steps, and a working fully implicit method, supported by numerical evidence, appeared only this year \cite{AhlkronaHenryLofgren2026}. The ice thickness must stay nonnegative, so the glacier margin is a free boundary where the domain degenerates \cite{WirbelJarosch2020}. These are the questions I work on: Stokes problems on moving domains, stability of time stepping, and unfitted methods. I will (i) design discretizations of the free-surface problem, including the margin, with proofs of stability and convergence; (ii) build an unfitted finite element glacier model, with the ice surface as a level set, and validate it on the Tuyuksu glacier; and (iii) project the retreat of these glaciers under climate scenarios, inferring basal sliding from satellite data. Projections need ensembles, so I will train neural surrogates on the validated model, and the error theory from (i) will tell when to trust them.
+% CHECK: "no convergence proofs for the coupled free-surface problem" is my reading of the literature I found (Ahlkrona et al. 2026 give numerical evidence only); verify before submitting.
+
+\head{Collaboration, students and funding}
+I will keep working with R.~H.~Nochetto, M.~A.~Olshanskii, S.~W.~Walker and G.~A.~Benavides. For Direction~III, I will seek collaboration with the Institute of Geography and Water Safety in Almaty, which runs the Tuyuksu measurements. At NU, natural partners are S.~Fazli and ISSAI. Directions~I and~III suit PhD students in Applied Mathematics and Data Science. Funding will come from NU's Faculty Development Competitive Research Grants, the Ministry of Science and Higher Education, and joint proposals abroad.
+
+{\footnotesize
+\bibliographystyle{siam}
+\bibliography{research_statement_nu_refs}
+}
+
+\end{document}

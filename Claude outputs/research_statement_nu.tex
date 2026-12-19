@@ -1,0 +1,61 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{times}
+
+\newcommand{\head}[1]{\par\medskip\noindent{\scshape #1}\par\smallskip}
+\newcommand{\project}[2]{\par\smallskip\noindent\textbf{#1}\ \emph{(#2)}.\ }
+
+% Placeholder for Section I. Delete it when the section is written.
+% Its height is set so that the whole statement fills exactly two pages.
+\newcommand{\placeholder}[1]{\par\smallskip\noindent\fbox{\parbox[c][#1\baselineskip][c]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\centering\emph{Section I, to be written: space reserved for about #1 lines of text.}}}\par}
+
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{center}
+    {\large \textsc{Research Statement \hfill Mansur Shakipov}}\\[2pt]
+    {\small School of Computing and Artificial Intelligence, Nazarbayev University}
+\end{center}
+\medskip
+
+Until this year I was building a career in the numerical analysis of partial differential equations (PDEs): I design finite element methods, mostly for fluids on moving surfaces, and prove that they are stable and converge. In 2026, AI systems began to produce solutions to research-level problems and to help formalize major theorems, and in my own work they now draft and check arguments that used to take me days. This made me reassess how research in my field should be done, and which problems are worth solving now that entering a new field costs far less; my agenda follows from both. Strand~I continues my program in numerical analysis, with AI as a working tool. Strand~II concerns how AI enters mathematics: its output is only as useful as our ability to verify it, so I will formalize numerical analysis in the Lean prover. Strand~III concerns what to work on: the retreat of the glaciers that supply Almaty with water, a problem of national importance that I can now approach as a numerical analyst. I hold a BS in Computer Science from NU, where I helped build, in S.~Fazli's group, a database of ML-generated molecules (\emph{RSC Adv.}, 2020). My current position is funded by a grant in numerical PDEs; a faculty position at NU would let me pursue this agenda fully.
+
+\head{Past work}
+My recent work, with R.~H.~Nochetto, M.~A.~Olshanskii, G.~A.~Benavides, L.~Bouck and V.~Yushutin, consists of four papers in \emph{Found. Comput. Math.}, \emph{SIAM J. Numer. Anal.}, \emph{SIAM J. Math. Anal.} and \emph{J. Math. Anal. Appl.}, and three papers under review.
+% CHECK: if you want SCAI's wording, add "all in Q1 journals" after verifying the Scopus quartiles.
+\begin{itemize}[leftmargin=1.4em, itemsep=1pt, topsep=3pt]
+    \item \textbf{Stability of time-dependent discretizations} (\emph{Found. Comput. Math.}, 2026): necessary and sufficient conditions for inf-sup stability of the trace finite element method for parabolic problems on surfaces.
+    \item \textbf{Incompressible flow without a compatibility condition} (\emph{SIAM J. Numer. Anal.}, to appear): surface Stokes equations become two elliptic equations, so that any velocity and pressure spaces can be used.
+    \item \textbf{Regularity on rough surfaces} (\emph{SIAM J. Math. Anal.}, to appear; \emph{J. Math. Anal. Appl.}, 2026): $L^p$ theory of elliptic and Stokes problems on surfaces only a few times differentiable, under sharp assumptions.
+    \item \textbf{Coupled models} (under review): existence of solutions for liquid crystal films, and structure-preserving or convergent schemes for phase separation on membranes and for ferrofluids.
+\end{itemize}
+
+\head{Research agenda, 2027--2031}
+
+\project{I.\ [Title of your section]}{applied mathematics and computational modelling}
+\placeholder{18}
+
+\project{II.\ Verified numerical analysis}{generative AI; theoretical computing}
+Lean's library barely reaches PDEs: Sobolev spaces on bounded domains and linear elliptic problems were formalized in 2026 \cite{ArmstrongKempe2026, SotoFrancoMarshallStevens2026}, and finite element theory is absent. AI agents can now formalize whole textbooks \cite{RammalEtAl2026}, but they are often unfaithful: in an agent-built formalization of a numerical ODE textbook, an audit found 42\% of the statements diverging from the book, although Lean accepted every proof \cite{MeekEtAl2026}. Faithful statements need an expert.
+
+I will build a Lean library of finite element theory in which AI agents write most of the proofs, while I design and audit the statements. The milestones are (i) abstract Galerkin theory, including the lemmas of C\'ea and Strang, the Babu\v{s}ka--Brezzi theory, and Schatz's argument for indefinite problems, which my SINUM paper uses; (ii) quasi-optimality for parabolic problems, the abstract core of my FoCM paper; (iii) meshes, Lagrange elements and interpolation estimates, built on the new Sobolev libraries; and (iv) a fully verified convergence theorem for a finite element method. The library will be the reference for checking AI-generated proofs in numerical analysis, and its audited statements will form a benchmark for AI provers. It suits computer science students at every level and connects to ISSAI's work on language models.
+
+\project{III.\ Glaciers above Almaty}{AI for natural sciences; computational modelling for Kazakhstan}
+Glaciers of the Northern Tien Shan feed the Ile River and the rivers of Almaty, and they are projected to lose 38--50\% of their volume by the end of the century \cite{ShahgedanovaEtAl2020}. The Central Tuyuksu glacier above Almaty has a mass-balance record kept continuously since 1957 \cite{KapitsaEtAl2020}, so models can be tested against unusually rich data. Regional projections use simplified ice-flow models \cite{ShahgedanovaEtAl2020}; for the full model, even the numerical methods are open.
+
+Ice flows as a very viscous non-Newtonian fluid: its velocity solves a nonlinear Stokes problem, and its surface moves with the flow and with snowfall and melt. State-of-the-art models step explicitly in time and need small time steps, and a working fully implicit method, supported by numerical evidence, appeared only this year \cite{AhlkronaHenryLofgren2026}. The ice thickness must stay nonnegative, so the glacier margin is a free boundary where the domain degenerates \cite{WirbelJarosch2020}. These are the questions I work on: Stokes problems on moving domains, stability of time discretizations, and unfitted methods in which a surface moves on a fixed mesh. I will (i) design discretizations of the free-surface problem, including the margin, with proofs of stability and convergence; (ii) build an unfitted finite element glacier model, in which the ice surface is a level set on a fixed mesh, and validate it on the Tuyuksu glacier; and (iii) project the retreat of the glaciers above Almaty under climate scenarios, inferring basal sliding from satellite elevation data. Projections need large ensembles, so I will train neural surrogates on the validated model, and the error theory from (i) will tell when to trust them.
+% CHECK: "no convergence proofs for the coupled free-surface problem" is my reading of the literature I found (Ahlkrona et al. 2026 give numerical evidence only); verify before submitting.
+
+\head{Collaboration, students and funding}
+I will keep working with R.~H.~Nochetto, M.~A.~Olshanskii, S.~W.~Walker and G.~A.~Benavides. For Strand~III, I will seek collaboration with the Institute of Geography and Water Safety in Almaty, which runs the Tuyuksu measurements. At NU, natural partners are S.~Fazli and ISSAI. Strands~I and~III suit PhD students in Applied Mathematics and Data Science. Funding will come from NU's Faculty Development Competitive Research Grants, the Ministry of Science and Higher Education, and joint proposals abroad.
+
+{\footnotesize
+\bibliographystyle{siam}
+\bibliography{research_statement_nu_refs}
+}
+
+\end{document}

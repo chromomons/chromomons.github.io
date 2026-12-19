@@ -1,0 +1,120 @@
+\documentclass[12pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{mathtools, amssymb}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{times}
+
+\let\pa\partial
+\newcommand{\bbR}{\mathbb{R}}
+\newcommand{\G}{\Gamma}
+\newcommand{\Sph}{\mathbb{S}^2}
+\newcommand{\nablaG}{\nabla_\Gamma}
+\renewcommand{\div}{\mathrm{div}}
+\newcommand{\divG}{\div_\Gamma}
+\newcommand{\DeltaG}{\Delta_\Gamma}
+\newcommand{\dsig}{\,\mathrm{d}\sigma}
+\newcommand{\md}{\pa^\bullet}
+\newcommand{\Lie}{\mathcal{L}}
+\DeclareMathOperator{\diag}{diag}
+
+\begin{document}
+
+\pagenumbering{gobble}
+
+\begin{center}
+    {\large \textsc{Research Proposal \hfill Mansur Shakipov}}\\[2pt]
+    {\small Proposed project with R.~M.~Slevinsky, University of Manitoba}
+\end{center}
+\medskip
+
+\begin{center}
+    {\large\bfseries Spectral Galerkin methods for PDEs on evolving genus-zero surfaces}
+\end{center}
+\medskip
+
+\noindent\textbf{Summary.}
+For partial differential equations (PDEs) on evolving surfaces that remain smooth deformations of a sphere, I propose a spectral analogue of the evolving surface finite element method, in which spherical harmonics transported by a parametrization replace the moving finite element basis. If the parametrization is kept conformal, as is always possible in genus zero, then the stiffness matrix is the diagonal stiffness matrix of the round sphere at all times. Geometry enters only through the mass matrix, a Gram matrix as in fast measure modification algorithms.
+
+\medskip
+\noindent\textbf{Background.}
+    Let $\G(t)$, for $0 \le t \le T$, be a smooth closed surface in $\bbR^3$ that moves with a given velocity $v$. The model problem is the advection--diffusion equation $\md u + u \divG v - \DeltaG u = f$ on $\G(t)$, where $\md$ is the material derivative along $v$ and the unknown $u$ is, for instance, a surfactant concentration on a drop. The evolving surface finite element method (ESFEM) of Dziuk and Elliott~\cite{DziukElliott2007} moves the vertices of a surface mesh with the surface, so that each basis function is transported with the mesh. ESFEM converges at an algebraic rate, and its mesh quality depends on the tangential velocity of the vertices, which the PDE does not prescribe~\cite{ElliottStyles2012}.
+
+    On the unit sphere $\Sph$, the real spherical harmonics $Y_\ell^m$, with $\ell \ge 0$ and $|m| \le \ell$, are $L^2$-orthonormal eigenfunctions of the Laplace--Beltrami operator with eigenvalues $-\ell(\ell+1)$. Fast and backward stable transforms connect their coefficients to function values~\cite{Slevinsky2019}. Spherical harmonics have been used for surfactants on drops by collocation~\cite{SorgentoneTornberg2018} and in Galerkin methods on fixed star-shaped surfaces~\cite{GrossAtzberger2018}. I know of no ESFEM-type Galerkin method with spherical harmonics, nor of an error analysis for one.
+
+\medskip
+\noindent\textbf{The method.}
+    Assume that $\G(t)$ has genus zero, and let $\Phi(t)\colon \Sph \to \G(t)$ be a smooth family of diffeomorphisms, called the parametrization. Its velocity $w = \pa_t \Phi \circ \Phi(t)^{-1}$ has the same normal component $V$ as $v$, but its tangential part is free. The moving space $S_N(t)$ is spanned by the functions $\chi_{\ell m}(t) = Y_\ell^m \circ \Phi(t)^{-1}$ with $\ell \le N$. These basis functions are transported with the parametrization, exactly as ESFEM basis functions are transported with the mesh. Writing $u_N = \sum_{\ell, m} \alpha_{\ell m} \chi_{\ell m}$ and testing the model problem with each $\chi_{\ell m}$ gives the semi-discrete system
+    \begin{equation} \label{eq:ode}
+        \frac{\mathrm{d}}{\mathrm{d}t} \big( M(t) \alpha \big) + A(t) \alpha + C(t) \alpha = F(t),
+    \end{equation}
+    where $M(t)$ and $A(t)$ are the mass and stiffness matrices on $\G(t)$, and $C(t)$ is the convection matrix of the relative velocity $v - w$, as in ALE ESFEM~\cite{ElliottStyles2012}. If $\Phi$ is exact, then $S_N(t) \subset H^1(\G(t))$, so there is no geometric error apart from quadrature, and the approximation error is that of spherical harmonics for $u \circ \Phi$. For a general parametrization, however, $M(t)$ and $A(t)$ are dense.
+
+    \smallskip
+    \noindent\textbf{Property 1 (diagonal stiffness in the conformal gauge).}
+    Suppose that $\Phi(t)$ is conformal, that is, the metric induced by $\Phi(t)$ on $\Sph$ equals $e^{2\lambda(t)}$ times the round metric; the factor $e^{2\lambda}$ is the local area distortion. In two dimensions the Dirichlet energy is conformally invariant, because the factor $e^{-2\lambda}$ in $|\nablaG u|^2$ cancels the factor $e^{2\lambda}$ in the area element. Hence, for all $t$,
+    \begin{equation} \label{eq:conformal}
+        A(t) = D \coloneqq \diag\big(\ell(\ell+1)\big),
+        \qquad
+        M(t)_{\ell m, \ell' m'} = \int_{\Sph} Y_\ell^m\, Y_{\ell'}^{m'}\, e^{2\lambda(t)} \dsig.
+    \end{equation}
+    All geometry thus enters through the mass matrix, which is the Gram matrix of the spherical harmonics with respect to the measure $e^{2\lambda(t)} \dsig$.
+
+    \smallskip
+    \noindent\textbf{Property 2 (the conformal gauge can be maintained).}
+    The parametrization stays conformal if and only if the tangential part $w_T$ of its velocity solves the conformal Killing equation
+    \begin{equation} \label{eq:gauge}
+        \big( \Lie_{w_T} g \big)^{\circ} = -2 V \mathring{B} \quad \text{on } \G(t),
+    \end{equation}
+    where $g$ is the metric of $\G(t)$, the circle denotes the trace-free part, and $\mathring{B}$ is the trace-free second fundamental form. The cokernel of this elliptic operator consists of holomorphic quadratic differentials~\cite{Tromba1992}, which vanish in genus zero. Hence the gauge equation~\eqref{eq:gauge} is solvable at every time, uniquely up to infinitesimal M\"obius transformations; on a torus, by contrast, the conformal class can drift. The conformal Killing operator is also conformally covariant: its pullback to $\Sph$ is $e^{2\lambda}$ times the operator of the round sphere, which is diagonalized by vector and tensor spherical harmonics. Computing $w_T$ thus costs a diagonal solve and fast transforms.
+
+\medskip
+\noindent\textbf{Objectives.}
+    \begin{enumerate}[leftmargin=1.6em, label=(\arabic*), itemsep=2pt, topsep=3pt]
+        \item \textbf{Error analysis.} Prove error estimates for the semi-discrete system~\eqref{eq:ode} and its time discretizations within the framework of~\cite{ElliottRanner2021}. If $u \circ \Phi$ lies in $H^s(\Sph)$ uniformly in time, the expected error in $L^\infty(L^2) \cap L^2(H^1)$ is of order $N^{1-s}$, with constants depending on the extreme values of $e^{2\lambda}$.
+
+        \item \textbf{Fast solvers.} An implicit--explicit Euler step for the system~\eqref{eq:ode} with step $\tau$ requires solving with $M(t) + \tau D$, where $D = \diag(\ell(\ell+1))$. Products with $M(t)$ cost two fast transforms, and the preconditioner $I + \tau D$ gives a condition number bounded in terms of the extreme values of $e^{2\lambda}$, uniformly in $N$ and $\tau$. On an interval, Gram matrices of modified measures admit fast Cholesky factorizations via banded, displacement, or hierarchical low-rank structure~\cite{GumerovRiggSlevinsky2026, GutlebOlverSlevinsky2025}. Whether the spherical Gram matrix $M(t)$ has such structure is a natural joint question.
+
+        \item \textbf{Implementation and applications.} Evolve $\Phi$ using the gauge equation~\eqref{eq:gauge}, and compare with ESFEM and TraceFEM on surfactants on drops and on the Cahn--Hilliard equation.
+    \end{enumerate}
+
+\medskip
+\noindent\textbf{Limitations and open problems.}
+Conformal maps compress long protrusions, so for elongated surfaces the area distortion $e^{2\lambda}$ varies over orders of magnitude and the constants in Objectives~(1) and~(2) deteriorate. Topological changes and solutions of low regularity remain the domain of ESFEM and TraceFEM. For geometric flows, where $\G(t)$ is itself unknown, the coupling with the gauge equation~\eqref{eq:gauge} is nonlinear, and its analysis is the main open problem.
+
+{\footnotesize
+\begin{thebibliography}{99}
+
+\bibitem{DziukElliott2007}
+G.~Dziuk and C.~M. Elliott, \emph{Finite elements on evolving surfaces}, IMA J. Numer. Anal., 27 (2007), pp.~262--292.
+
+\bibitem{ElliottRanner2021}
+C.~M. Elliott and T.~Ranner, \emph{A unified theory for continuous-in-time evolving finite element space approximations to partial differential equations in evolving domains}, IMA J. Numer. Anal., 41 (2021), pp.~1696--1845.
+
+\bibitem{ElliottStyles2012}
+C.~M. Elliott and V.~Styles, \emph{An {ALE} {ESFEM} for solving {PDEs} on evolving surfaces}, Milan J. Math., 80 (2012), pp.~469--501.
+
+\bibitem{GrossAtzberger2018}
+B.~J. Gross and P.~J. Atzberger, \emph{Hydrodynamic flows on curved surfaces: spectral numerical methods for radial manifold shapes}, J. Comput. Phys., 371 (2018), pp.~663--689.
+
+% CHECK: page numbers not verified.
+\bibitem{GumerovRiggSlevinsky2026}
+K.~Gumerov, S.~Rigg, and R.~M. Slevinsky, \emph{Fast measure modification of orthogonal polynomials via matrices with displacement or hierarchical off-diagonal low-rank structure}, SIAM J. Sci. Comput., 48 (2026).
+
+\bibitem{GutlebOlverSlevinsky2025}
+T.~S. Gutleb, S.~Olver, and R.~M. Slevinsky, \emph{Polynomial and rational measure modifications of orthogonal polynomials via infinite-dimensional banded matrix factorizations}, Found. Comput. Math., 25 (2025), pp.~1463--1505.
+
+% CHECK: volume and page numbers not verified (DOI 10.1016/j.acha.2017.11.001).
+\bibitem{Slevinsky2019}
+R.~M. Slevinsky, \emph{Fast and backward stable transforms between spherical harmonic expansions and bivariate {F}ourier series}, Appl. Comput. Harmon. Anal., 47 (2019), pp.~585--606.
+
+\bibitem{SorgentoneTornberg2018}
+C.~Sorgentone and A.-K. Tornberg, \emph{A highly accurate boundary integral equation method for surfactant-laden drops in {3D}}, J. Comput. Phys., 360 (2018), pp.~167--191.
+
+\bibitem{Tromba1992}
+A.~J. Tromba, \emph{Teichm\"uller Theory in Riemannian Geometry}, Lectures in Mathematics ETH Z\"urich, Birkh\"auser, Basel, 1992.
+
+\end{thebibliography}
+}
+
+\end{document}

@@ -1,0 +1,48 @@
+% Section for research_statement.tex: place it after the "Completed work" section.
+% The three bibliography entries it cites are at the end of this file; add them to refs-v2.bib.
+
+\section{Spectral methods on moving surfaces} \label{sec:spectral}
+    Many surfaces in applications, such as drops and vesicles, move but remain smooth deformations of a sphere. On such surfaces, finite element methods converge at an algebraic rate, whereas spectral methods can converge exponentially. Let $\Phi(t)$ map the unit sphere $\mathbb{S}^2$ onto the moving surface $\G(t)$. The motion of $\G(t)$ prescribes only the normal velocity of $\Phi(t)$, so its tangential velocity can be chosen to keep $\Phi(t)$ conformal, that is, angle-preserving; this is always possible on a surface of sphere type. Since the Dirichlet energy is invariant under conformal maps in two dimensions, the heat equation on $\G(t)$, written for $\tilde u = u \circ \Phi(t)$, becomes
+    \begin{equation*}
+        \pa_t \big( e^{2\lambda} \tilde u \big) - \Delta_{\mathbb{S}^2} \tilde u = e^{2\lambda} \tilde f \qquad \text{on } \mathbb{S}^2,
+    \end{equation*}
+    up to a transport term when the material moves tangentially relative to $\Phi(t)$. Here $e^{2\lambda(t)}$ is the area distortion of $\Phi(t)$. A heat equation on a moving surface thus becomes one on the fixed round sphere, and the motion enters only through a time-dependent density.
+
+    This suggests a Galerkin method with spherical harmonics, the eigenfunctions of $\Delta_{\mathbb{S}^2}$: a spectral analogue of the evolving surface finite element method \cite{DziukElliott2007}. The stiffness matrix is diagonal and constant in time. The mass matrix is the Gram matrix of spherical harmonics for the density $e^{2\lambda}$, which is the setting of fast measure modification algorithms \cite{GutlebOlverSlevinsky2025}. This matrix is never assembled: multiplying by it costs two fast spherical harmonic transforms \cite{Slevinsky2019}. Preconditioned conjugate gradients then solve each implicit time step in a number of iterations independent of the resolution.
+
+    Preliminary computations show exponential convergence, and preconditioners built from one-dimensional measure modifications keep the number of iterations insensitive to how elongated the surface is. I plan to prove error estimates, design fast solvers, and apply the method to surfactant transport on drops and to phase separation on moving membranes.
+
+% ---------------------------------------------------------------------------
+% Entries to add to refs-v2.bib
+% ---------------------------------------------------------------------------
+%
+% @article{DziukElliott2007,
+%   author  = {Dziuk, Gerhard and Elliott, Charles M.},
+%   title   = {Finite elements on evolving surfaces},
+%   journal = {IMA J. Numer. Anal.},
+%   volume  = {27},
+%   year    = {2007},
+%   number  = {2},
+%   pages   = {262--292},
+% }
+%
+% % CHECK: volume, number and pages of Slevinsky2019 (DOI 10.1016/j.acha.2017.11.001; published 2019).
+% @article{Slevinsky2019,
+%   author  = {Slevinsky, Richard Mika\"el},
+%   title   = {Fast and backward stable transforms between spherical harmonic expansions and bivariate {F}ourier series},
+%   journal = {Appl. Comput. Harmon. Anal.},
+%   volume  = {47},
+%   year    = {2019},
+%   number  = {3},
+%   pages   = {585--606},
+% }
+%
+% @article{GutlebOlverSlevinsky2025,
+%   author  = {Gutleb, Timon S. and Olver, Sheehan and Slevinsky, Richard Mika\"el},
+%   title   = {Polynomial and rational measure modifications of orthogonal polynomials via infinite-dimensional banded matrix factorizations},
+%   journal = {Found. Comput. Math.},
+%   volume  = {25},
+%   year    = {2025},
+%   number  = {5},
+%   pages   = {1463--1505},
+% }
